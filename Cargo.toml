@@ -26,11 +26,11 @@ log = { version = "0.4", optional = true }
 tokio = { version = "1", optional = true, features = ["rt", "net", "time"] }
 tokio-util = { version = "0.7", optional = true, features = ["codec"] }
 service-binding = { version = "^3", optional = true }
-ssh-encoding = { version = "0.2" }
-ssh-key = { version = "0.6", features = ["crypto", "alloc"] }
+ssh-encoding = "0.3"
+ssh-key = { version = "=0.7.0-rc.11", features = ["crypto", "alloc"] }
 thiserror = "2"
 subtle = { version = "2", default-features = false }
-signature = { version = "2", features = ["alloc"] }
+signature = { version = "3", features = ["alloc"] }
 secrecy = "0.10"
 
 [features]

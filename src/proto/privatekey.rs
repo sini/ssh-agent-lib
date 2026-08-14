@@ -154,10 +154,14 @@ impl ConstantTimeEq for PrivateKeyData {
     fn ct_eq(&self, other: &Self) -> Choice {
         // Note: constant-time with respect to key *data* comparisons, not algorithms
         match (self, other) {
-            (Self::Dsa(a), Self::Dsa(b)) => a.ct_eq(b),
+            // ssh-key 0.7 dropped `subtle::ConstantTimeEq` on its key types in
+            // favour of crypto-bigint's `CtEq`; their `PartialEq` remains
+            // constant-time internally, so compare through it. `EcdsaPrivateKey`
+            // is ssh-agent-lib's own type and still carries a `ConstantTimeEq`.
+            (Self::Dsa(a), Self::Dsa(b)) => Choice::from((a == b) as u8),
             (Self::Ecdsa(a), Self::Ecdsa(b)) => a.ct_eq(b),
-            (Self::Ed25519(a), Self::Ed25519(b)) => a.ct_eq(b),
-            (Self::Rsa(a), Self::Rsa(b)) => a.ct_eq(b),
+            (Self::Ed25519(a), Self::Ed25519(b)) => Choice::from((a.private == b.private) as u8),
+            (Self::Rsa(a), Self::Rsa(b)) => Choice::from((a == b) as u8),
             #[allow(unreachable_patterns)]
             _ => Choice::from(0),
         }
